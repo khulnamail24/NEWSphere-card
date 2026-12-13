@@ -12,7 +12,5 @@ export async function GET() {
   return NextResponse.json({
     ok: true,
     db: ctx.isMongo ? "mongodb" : "local",
-    dbName: ctx.dbName,
-    ...(ctx.isMongo ? {} : { error: ctx.error }),
   });
 }

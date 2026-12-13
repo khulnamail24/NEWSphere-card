@@ -20,19 +20,14 @@ function normalizeEnvValue(val) {
 
 function getExpectedCredentials() {
   return {
-    email: (normalizeEnvValue(process.env.CARD_ADMIN_EMAIL) || "admin@gmail.com").toLowerCase(),
-    password: normalizeEnvValue(process.env.CARD_ADMIN_PASSWORD) || "Khulna360degree@2027",
+    email: normalizeEnvValue(process.env.CARD_ADMIN_EMAIL).toLowerCase(),
+    password: normalizeEnvValue(process.env.CARD_ADMIN_PASSWORD),
   };
 }
 
 function getAuthSecret() {
   const explicit = normalizeEnvValue(process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET);
-  if (explicit) return explicit;
-  const expected = getExpectedCredentials();
-  return crypto
-    .createHash("sha256")
-    .update(`${expected.email}:${expected.password}:khulna360_nextauth_secret`)
-    .digest("hex");
+  return explicit || undefined;
 }
 
 function safeEqualText(a, b) {
@@ -43,6 +38,7 @@ function safeEqualText(a, b) {
 
 export function verifyAdminCredentials(email, password) {
   const expected = getExpectedCredentials();
+  if (!expected.email || !expected.password) return false;
   const normEmail = String(email || "").trim().toLowerCase();
   const rawPass = String(password || "").trim();
   if (!normEmail || !rawPass) return false;
