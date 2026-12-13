@@ -8,7 +8,6 @@ import { getFontSpec } from "@/lib/banglaFonts";
 export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT_NO_AD = 1300;
 export const CARD_HEIGHT = 1420;
-export const HEADER_BAR_HEIGHT = 104;
 
 export function getInsetCircleGeometry(state) {
   const r = Math.max(95, Math.min(200, Number(state?.insetSize) || 158));
@@ -64,6 +63,27 @@ function roundedRectPath(ctx, x, y, w, h, r) {
   ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
   ctx.lineTo(x, y + radius);
   ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+function leftFlushPillPath(ctx, y, w, h) {
+  const r = h / 2;
+  ctx.beginPath();
+  ctx.moveTo(0, y);
+  ctx.lineTo(w - r, y);
+  ctx.arc(w - r, y + r, r, -Math.PI / 2, Math.PI / 2);
+  ctx.lineTo(0, y + h);
+  ctx.closePath();
+}
+
+function rightFlushPillPath(ctx, y, w, h) {
+  const r = h / 2;
+  const x = CARD_WIDTH - w;
+  ctx.beginPath();
+  ctx.moveTo(CARD_WIDTH, y);
+  ctx.lineTo(x + r, y);
+  ctx.arc(x + r, y + r, r, -Math.PI / 2, Math.PI / 2, true);
+  ctx.lineTo(CARD_WIDTH, y + h);
   ctx.closePath();
 }
 
@@ -330,7 +350,7 @@ function drawBottomBlackFade(ctx, state) {
 function drawBrandLogo(ctx, state, assets) {
   if (state.showLogo === false) return;
 
-  const style = state.logoStyle || "light";
+  const style = state.logoStyle || "tab";
   const lightImg = assets.brandLogoLight;
   const darkImg = assets.brandLogo;
   const logoImg =
@@ -344,27 +364,31 @@ function drawBrandLogo(ctx, state, assets) {
 
   if (!logoImg || !logoImg.complete || logoImg.naturalWidth === 0) return;
 
-  const maxLogoH = style === "pill" ? HEADER_BAR_HEIGHT - 28 : HEADER_BAR_HEIGHT - 22;
-  let logoW = Math.max(150, Math.min(380, Number(state.logoSize) || 285));
-  let logoH = Math.round(logoW * (logoImg.naturalHeight / logoImg.naturalWidth));
-  if (logoH > maxLogoH) {
-    logoH = maxLogoH;
-    logoW = Math.round(logoH * (logoImg.naturalWidth / logoImg.naturalHeight));
-  }
-  const logoX = 34;
-  const logoY = Math.round((HEADER_BAR_HEIGHT - logoH) / 2);
+  const logoW = Math.max(150, Math.min(360, Number(state.logoSize) || 305));
+  const logoH = Math.round(logoW * (logoImg.naturalHeight / logoImg.naturalWidth));
 
   ctx.save();
-  if (style === "pill") {
-    const padX = 14;
-    const padY = 8;
+  if (style === "tab") {
+    const tabY = 38;
+    const leftPad = 40;
+    const rightPad = 46;
+    const padY = 17;
+    const boxW = logoW + leftPad + rightPad;
     const boxH = logoH + padY * 2;
-    const boxY = Math.round((HEADER_BAR_HEIGHT - boxH) / 2);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
-    roundedRectPath(ctx, logoX - 4, boxY, logoW + padX * 2, boxH, 12);
+
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.26)";
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 4;
+    ctx.fillStyle = "#FFFFFF";
+    leftFlushPillPath(ctx, tabY, boxW, boxH);
     ctx.fill();
-    ctx.drawImage(logoImg, logoX - 4 + padX, boxY + padY, logoW, logoH);
+    ctx.restore();
+
+    ctx.drawImage(logoImg, leftPad, tabY + padY, logoW, logoH);
   } else if (style === "dark") {
+    const logoX = 34;
+    const logoY = 40;
     const cx = logoX + logoW / 2;
     const cy = logoY + logoH / 2;
     ctx.save();
@@ -383,7 +407,10 @@ function drawBrandLogo(ctx, state, assets) {
 
     ctx.drawImage(logoImg, logoX, logoY, logoW, logoH);
   } else {
-    ctx.drawImage(logoImg, logoX, logoY, logoW, logoH);
+    ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 2;
+    ctx.drawImage(logoImg, 34, 40, logoW, logoH);
   }
   ctx.restore();
 }
@@ -398,12 +425,13 @@ function drawTopRightDatePill(ctx, state, sutonnyInstalled) {
   const d2 = resolveFontAndText(dateLine2, state.dateFont, sutonnyInstalled);
   const twoLines = Boolean(d1.text && d2.text);
 
-  const fontSize = Math.max(22, Math.min(52, Number(state.dateFontSize) || 38));
-  const subSize = Math.max(16, Math.round(fontSize * 0.62));
+  const fontSize = Math.max(22, Math.min(52, Number(state.dateFontSize) || 34));
+  const subSize = Math.max(16, Math.round(fontSize * 0.65));
   const style = state.dateStyle || "clean";
   const dateColor = state.dateColor || "#FFFFFF";
   const w1Weight = d1.dateWeight || 700;
   const w2Weight = Math.min(600, d2.dateWeight || 600);
+  const centerY = 84;
 
   ctx.save();
   let maxTextW = 0;
@@ -425,53 +453,97 @@ function drawTopRightDatePill(ctx, state, sutonnyInstalled) {
   if (style === "clean") {
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 2;
     const textX = CARD_WIDTH - rightMargin;
     if (twoLines) {
+      const lineGap = Math.round(fontSize * 0.56);
       ctx.font = `${w1Weight} ${Math.min(38, fontSize)}px ${d1.fontFamily}`;
       ctx.fillStyle = dateColor;
-      ctx.fillText(d1.text, textX, 36, 540);
+      ctx.fillText(d1.text, textX, centerY - lineGap * 0.48, 540);
       ctx.font = `${w2Weight} ${subSize}px ${d2.fontFamily}`;
-      ctx.fillStyle = "rgba(226, 232, 240, 0.90)";
-      ctx.fillText(d2.text, textX, 74, 540);
+      ctx.fillStyle = "rgba(226, 232, 240, 0.92)";
+      ctx.fillText(d2.text, textX, centerY + lineGap * 0.62, 540);
     } else {
       const singleInfo = d1.text ? d1 : d2;
       const singleText = d1.text || d2.text;
       ctx.font = `${singleInfo.dateWeight || 700} ${fontSize}px ${singleInfo.fontFamily}`;
       ctx.fillStyle = dateColor;
-      ctx.fillText(singleText, textX, HEADER_BAR_HEIGHT / 2 + 1, 540);
+      ctx.fillText(singleText, textX, centerY, 540);
     }
     ctx.restore();
     return;
   }
 
-  const padX = Math.round(fontSize * 0.72);
-  const padY = Math.round(fontSize * 0.30);
   const line1H = Math.round(Math.min(38, fontSize) * 1.15);
   const line2H = Math.round(subSize * 1.15);
+
+  if (style === "tab") {
+    const leftPad = Math.round(fontSize * 1.2);
+    const rightPad = 36;
+    const padY = Math.round(fontSize * 0.42);
+    const boxW = Math.min(520, Math.max(200, Math.round(maxTextW + leftPad + rightPad)));
+    const boxH = twoLines ? padY * 2 + line1H + line2H + 4 : padY * 2 + line1H;
+    const tabY = Math.round(centerY - boxH / 2);
+
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.26)";
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 4;
+    ctx.fillStyle = "#FFFFFF";
+    rightFlushPillPath(ctx, tabY, boxW, boxH);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    const textX = CARD_WIDTH - rightPad;
+    const maxContentW = boxW - leftPad - rightPad + 12;
+
+    if (twoLines) {
+      const y1 = tabY + padY + line1H / 2;
+      const y2 = tabY + padY + line1H + 4 + line2H / 2;
+      ctx.font = `${w1Weight} ${Math.min(36, fontSize)}px ${d1.fontFamily}`;
+      ctx.fillStyle = "#0A1647";
+      ctx.fillText(d1.text, textX, y1, maxContentW);
+      ctx.font = `${w2Weight} ${subSize}px ${d2.fontFamily}`;
+      ctx.fillStyle = "#334155";
+      ctx.fillText(d2.text, textX, y2, maxContentW);
+    } else {
+      const singleInfo = d1.text ? d1 : d2;
+      const singleText = d1.text || d2.text;
+      ctx.font = `${singleInfo.dateWeight || 700} ${fontSize}px ${singleInfo.fontFamily}`;
+      ctx.fillStyle = "#0A1647";
+      ctx.fillText(singleText, textX, centerY + 1, maxContentW);
+    }
+    ctx.restore();
+    return;
+  }
+
+  const padX = Math.round(fontSize * 0.74);
+  const padY = Math.round(fontSize * 0.34);
   const pillW = Math.min(540, Math.max(170, Math.round(maxTextW + padX * 2)));
-  const pillH = Math.min(
-    HEADER_BAR_HEIGHT - 12,
-    twoLines ? padY * 2 + line1H + line2H + 2 : padY * 2 + line1H
-  );
+  const pillH = twoLines ? padY * 2 + line1H + line2H + 2 : padY * 2 + line1H;
   const pillX = CARD_WIDTH - rightMargin - pillW;
-  const pillY = Math.round((HEADER_BAR_HEIGHT - pillH) / 2);
+  const pillY = Math.round(centerY - pillH / 2);
 
   if (style === "light") {
     ctx.save();
-    ctx.shadowColor = "rgba(0, 0, 0, 0.28)";
-    ctx.shadowBlur = 12;
+    ctx.shadowColor = "rgba(0, 0, 0, 0.26)";
+    ctx.shadowBlur = 14;
     ctx.shadowOffsetY = 3;
-    ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
-    roundedRectPath(ctx, pillX, pillY, pillW, pillH, 12);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+    roundedRectPath(ctx, pillX, pillY, pillW, pillH, 14);
     ctx.fill();
     ctx.restore();
   } else {
-    ctx.fillStyle = "rgba(10, 15, 29, 0.74)";
-    roundedRectPath(ctx, pillX, pillY, pillW, pillH, 12);
+    ctx.fillStyle = "rgba(10, 15, 29, 0.76)";
+    roundedRectPath(ctx, pillX, pillY, pillW, pillH, 14);
     ctx.fill();
 
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
     ctx.stroke();
   }
 
@@ -580,15 +652,15 @@ function drawBottomWebsiteBar(ctx, state) {
   const urlText = String(state.websiteUrl || "").trim();
   if (!urlText) return;
 
-  const fontSize = Math.max(18, Math.min(36, Number(state.websiteFontSize) || 26));
-  const y = 1252;
-  const maxW = 860;
+  const fontSize = Math.max(18, Math.min(64, Number(state.websiteFontSize) || 32));
+  const y = Math.min(1254, CARD_HEIGHT_NO_AD - Math.round(fontSize * 0.72) - 18);
+  const maxW = 920;
 
   ctx.save();
   ctx.font = `600 ${fontSize}px "Hind Siliguri", "Segoe UI", system-ui, sans-serif`;
   const textW = Math.min(maxW, ctx.measureText(urlText).width);
-  const iconR = Math.round(fontSize * 0.48);
-  const gap = 12;
+  const iconR = Math.round(fontSize * 0.46);
+  const gap = Math.round(fontSize * 0.42);
   const totalW = iconR * 2 + gap + textW;
   const startX = (CARD_WIDTH - totalW) / 2;
 
@@ -650,18 +722,17 @@ export function renderCard(canvas, state, assets, sutonnyInstalled) {
   ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, CARD_WIDTH, cardHeight);
 
-  // 2. Main background photo clipped directly below the black top header bar (y = 94..1020)
-  const mainPhotoY = HEADER_BAR_HEIGHT;
-  const mainPhotoH = 1020 - HEADER_BAR_HEIGHT;
+  // 2. Main background photo full-bleed from top edge (0, 0, 1080, 1020)
+  const mainPhotoH = 1020;
   ctx.save();
   ctx.beginPath();
-  ctx.rect(0, mainPhotoY, CARD_WIDTH, mainPhotoH);
+  ctx.rect(0, 0, CARD_WIDTH, mainPhotoH);
   ctx.clip();
   const drewMain = drawCoverImage(
     ctx,
     assets.photoImg,
     0,
-    mainPhotoY,
+    0,
     CARD_WIDTH,
     mainPhotoH,
     state.zoom ?? 100,
@@ -670,16 +741,14 @@ export function renderCard(canvas, state, assets, sutonnyInstalled) {
     state.photoFitMode || "cover"
   );
   if (!drewMain) {
-    drawEmptyMainPhotoPlaceholder(ctx, 0, mainPhotoY, CARD_WIDTH, mainPhotoH);
+    drawEmptyMainPhotoPlaceholder(ctx, 0, 0, CARD_WIDTH, mainPhotoH);
   }
   ctx.restore();
 
   // 3. Smooth bottom black gradient fade into solid black lower block
   drawBottomBlackFade(ctx, state);
 
-  // 4. Solid black top header bar with NEWSphere logo (left) & Bangla date (right)
-  ctx.fillStyle = "#000000";
-  ctx.fillRect(0, 0, CARD_WIDTH, HEADER_BAR_HEIGHT);
+  // 4. Left-flush NEWSphere logo tab & top-right Bangla date
   drawBrandLogo(ctx, state, assets);
   drawTopRightDatePill(ctx, state, sutonnyInstalled);
 
@@ -689,8 +758,11 @@ export function renderCard(canvas, state, assets, sutonnyInstalled) {
   // 7. Text block (optional sub-heading + main headline/quote)
   const hasWebsiteFooter =
     state.showWebsiteUrl !== false && Boolean(String(state.websiteUrl || "").trim());
+  const websiteSize = Math.max(18, Math.min(64, Number(state.websiteFontSize) || 32));
   let zoneTop = 905;
-  const zoneBottom = hasWebsiteFooter ? 1205 : 1255;
+  const zoneBottom = hasWebsiteFooter
+    ? CARD_HEIGHT_NO_AD - Math.max(95, Math.round(websiteSize * 1.9 + 34))
+    : 1255;
 
   const subTrimmed = String(state.subHeadline || "").trim();
   if (subTrimmed) {

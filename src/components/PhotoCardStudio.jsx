@@ -57,8 +57,8 @@ const INITIAL_STATE = {
   offsetY: 0,
   fadeStrength: 65,
   showLogo: true,
-  logoStyle: "light",
-  logoSize: 285,
+  logoStyle: "tab",
+  logoSize: 305,
   showQuoteMarks: false,
   headline: "আগামী দিনে হয়তো বিশ্ব *সাকিব আল হাসানের মতো* দাপুটে ক্রিকেটার আর দেখবে না।",
   headlineFont: "Noto Sans Bengali",
@@ -83,11 +83,11 @@ const INITIAL_STATE = {
   customDateText: "",
   dateFont: "Hind Siliguri",
   dateStyle: "clean",
-  dateFontSize: 38,
+  dateFontSize: 34,
   dateColor: "#FFFFFF",
   showWebsiteUrl: true,
   websiteUrl: "www.newsphere.com",
-  websiteFontSize: 26,
+  websiteFontSize: 32,
   selectedAdId: "none",
 };
 
@@ -1439,9 +1439,9 @@ export default function PhotoCardStudio({ adminEmail = "" }) {
                         value={cardState.logoStyle}
                         onChange={(e) => updateField({ logoStyle: e.target.value })}
                       >
+                        <option value="tab">সাদা বাম-ট্যাব (ডিফল্ট)</option>
                         <option value="light">সাদা (স্বচ্ছ)</option>
-                        <option value="pill">সাদা ব্যাজ</option>
-                        <option value="dark">অরিজিনাল</option>
+                        <option value="dark">অরিজিনাল (স্বচ্ছ)</option>
                       </select>
                     </div>
 
@@ -1522,8 +1522,9 @@ export default function PhotoCardStudio({ adminEmail = "" }) {
                         value={cardState.dateStyle}
                         onChange={(e) => updateField({ dateStyle: e.target.value })}
                       >
-                        <option value="clean">সরাসরি সাদা টেক্সট (ডিফল্ট)</option>
+                        <option value="clean">ব্যাকগ্রাউন্ড ছাড়া (ডিফল্ট)</option>
                         <option value="glass">ডার্ক গ্লাস ব্যাজ</option>
+                        <option value="tab">সাদা ডান-ট্যাব</option>
                         <option value="light">সাদা ব্যাজ</option>
                       </select>
                     </div>
@@ -1629,7 +1630,7 @@ export default function PhotoCardStudio({ adminEmail = "" }) {
                     <input
                       type="range"
                       min={18}
-                      max={36}
+                      max={64}
                       value={cardState.websiteFontSize}
                       onChange={(e) => updateField({ websiteFontSize: Number(e.target.value) })}
                     />
