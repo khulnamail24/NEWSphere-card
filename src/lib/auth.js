@@ -1,5 +1,5 @@
 /**
- * NextAuth.js Credentials authentication helpers for KHULNA 360degree Admin.
+ * NextAuth.js Credentials authentication helpers for NEWSphere Admin.
  */
 import crypto from "crypto";
 import { getServerSession as getNextAuthServerSession } from "next-auth";
@@ -75,7 +75,7 @@ export const authOptions = {
         return {
           id: "admin",
           email: normEmail,
-          name: "Khulna 360degree Admin",
+          name: "NEWSphere Admin",
           role: "admin",
         };
       },

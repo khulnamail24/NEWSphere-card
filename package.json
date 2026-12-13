@@ -1,7 +1,7 @@
 {
-  "name": "khulna-mail-photo-card-generator",
+  "name": "newsphere-photo-card-generator",
   "version": "1.0.0",
-  "description": "Khulna Mail News Photo Card & Quote Card Generator with Next.js and MongoDB Atlas",
+  "description": "NEWSphere News Photo Card & Quote Card Generator with Next.js",
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build --webpack",

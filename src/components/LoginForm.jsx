@@ -45,15 +45,15 @@ export default function LoginForm() {
       <div className="login-card">
         <div className="login-logo-box">
           <img
-            src="/assets/sidebar-logo.png?v=3"
-            alt="KHULNA 360degree"
+            src="/assets/newsphere-logo.png"
+            alt="NEWSphere"
             className="login-logo-img"
           />
         </div>
 
         <div className="login-header">
           <h1>অ্যাডমিন লগইন</h1>
-          <p>খুলনা ৩৬০ ডিগ্রি ফটো কার্ড স্টুডিও</p>
+          <p>NEWSphere ফটো কার্ড স্টুডিও</p>
         </div>
 
         <form onSubmit={handleSubmit} className="login-form">
