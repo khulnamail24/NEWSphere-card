@@ -205,10 +205,12 @@ export async function ensureCanvasFontLoaded(fontKey, weight) {
   const spec = getFontSpec(fontKey);
   if (!spec || spec.isAnsi) return;
   const w = weight || spec.headlineWeight || 700;
+  const sample = "নিউজস্ফিয়ার আগামী দিনে ১৩ ডিসেম্বর, ২০২৬ জানুয়ারি ফেব্রুয়ারি সেপ্টেম্বর ০১২৩৪৫৬৭৮৯";
   try {
     await Promise.all([
-      document.fonts.load(`${w} 48px "${spec.id}"`, "নিউজস্ফিয়ার আগামী দিনে ০১২৩৪৫৬৭৮৯"),
-      document.fonts.load(`400 32px "${spec.id}"`, "নিউজস্ফিয়ার আগামী দিনে ০১২৩৪৫৬৭৮৯"),
+      document.fonts.load(`${w} 48px "${spec.id}"`, sample),
+      document.fonts.load(`600 38px "${spec.id}"`, sample),
+      document.fonts.load(`400 32px "${spec.id}"`, sample),
     ]);
   } catch {
     // ignore load error and fall back gracefully

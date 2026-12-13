@@ -36,6 +36,12 @@ const HIGHLIGHT_SWATCHES = [
   { color: "#FB7185", title: "গোলাপি" },
 ];
 
+const DATE_SWATCHES = [
+  { color: "#FFFFFF", title: "সাদা" },
+  { color: "#FFE600", title: "হলুদ" },
+  { color: "#38BDF8", title: "আকাশি নীল" },
+];
+
 const INITIAL_STATE = {
   mode: "single",
   showInsetPhoto: false,
@@ -52,7 +58,7 @@ const INITIAL_STATE = {
   fadeStrength: 65,
   showLogo: true,
   logoStyle: "light",
-  logoSize: 265,
+  logoSize: 285,
   showQuoteMarks: false,
   headline: "আগামী দিনে হয়তো বিশ্ব *সাকিব আল হাসানের মতো* দাপুটে ক্রিকেটার আর দেখবে না।",
   headlineFont: "Noto Sans Bengali",
@@ -70,12 +76,18 @@ const INITIAL_STATE = {
   subFont: "Hind Siliguri",
   subFontSize: 30,
   subColor: "#38BDF8",
-  showDate: false,
+  showDate: true,
   dateValue: "",
   autoBanglaDate: true,
   showWeekday: false,
   customDateText: "",
   dateFont: "Hind Siliguri",
+  dateStyle: "clean",
+  dateFontSize: 38,
+  dateColor: "#FFFFFF",
+  showWebsiteUrl: true,
+  websiteUrl: "www.newsphere.com",
+  websiteFontSize: 26,
   selectedAdId: "none",
 };
 
@@ -1399,11 +1411,11 @@ export default function PhotoCardStudio({ adminEmail = "" }) {
 
           <div className="divider" />
 
-          {/* Section 3: NEWSphere Logo, Optional Date & Advertisement */}
+          {/* Section 3: NEWSphere Logo, Date, Website & Advertisement */}
           <section className="control-section">
             <div className="section-heading">
               <span className="step-badge">৩</span>
-              <h2>লোগো, তারিখ ও বিজ্ঞাপন</h2>
+              <h2>লোগো, তারিখ, ওয়েবসাইট ও বিজ্ঞাপন</h2>
             </div>
 
             <div className="subcard">
@@ -1452,14 +1464,25 @@ export default function PhotoCardStudio({ adminEmail = "" }) {
             </div>
 
             <div className="subcard">
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={cardState.showDate}
-                  onChange={(e) => updateField({ showDate: e.target.checked })}
-                />
-                <span>উপরে ডানে তারিখ দেখান (ঐচ্ছিক)</span>
-              </label>
+              <div className="highlight-row" style={{ padding: 0, background: "transparent", border: "none" }}>
+                <label className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={cardState.showDate}
+                    onChange={(e) => updateField({ showDate: e.target.checked })}
+                  />
+                  <span>উপরে ডানে বাংলা তারিখ দেখান</span>
+                </label>
+                {cardState.showDate && (
+                  <button
+                    type="button"
+                    className="mini-action-btn"
+                    onClick={() => updateField({ dateValue: todayIso(), customDateText: "" })}
+                  >
+                    আজকের তারিখ
+                  </button>
+                )}
+              </div>
 
               {cardState.showDate && (
                 <>
@@ -1490,6 +1513,59 @@ export default function PhotoCardStudio({ adminEmail = "" }) {
                     <span>তারিখের নিচে বার দেখান</span>
                   </label>
 
+                  <div className="two-col">
+                    <div className="field-group">
+                      <label className="field-label" htmlFor="dateStyleSelect">তারিখ স্টাইল</label>
+                      <select
+                        id="dateStyleSelect"
+                        className="select-input"
+                        value={cardState.dateStyle}
+                        onChange={(e) => updateField({ dateStyle: e.target.value })}
+                      >
+                        <option value="clean">সরাসরি সাদা টেক্সট (ডিফল্ট)</option>
+                        <option value="glass">ডার্ক গ্লাস ব্যাজ</option>
+                        <option value="light">সাদা ব্যাজ</option>
+                      </select>
+                    </div>
+
+                    <div className="slider-row">
+                      <div className="slider-header">
+                        <span>তারিখ ফন্ট সাইজ</span>
+                        <span className="slider-value">{cardState.dateFontSize}px</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={22}
+                        max={52}
+                        value={cardState.dateFontSize}
+                        onChange={(e) => updateField({ dateFontSize: Number(e.target.value) })}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="field-label">তারিখের রং</label>
+                    <div className="swatch-bar">
+                      {DATE_SWATCHES.map((s) => (
+                        <button
+                          key={s.color}
+                          type="button"
+                          className={`swatch${cardState.dateColor.toLowerCase() === s.color.toLowerCase() ? " active" : ""}`}
+                          style={{ background: s.color }}
+                          title={s.title}
+                          onClick={() => updateField({ dateColor: s.color })}
+                        />
+                      ))}
+                      <label className="swatch swatch-picker" title="কাস্টম তারিখ রং">
+                        <input
+                          type="color"
+                          value={cardState.dateColor}
+                          onChange={(e) => updateField({ dateColor: e.target.value })}
+                        />
+                      </label>
+                    </div>
+                  </div>
+
                   <div className="field-group">
                     <label className="field-label" htmlFor="customDateInput">কাস্টম তারিখ টেক্সট (ঐচ্ছিক)</label>
                     <input
@@ -1498,7 +1574,7 @@ export default function PhotoCardStudio({ adminEmail = "" }) {
                       className="text-input"
                       value={cardState.customDateText}
                       onChange={(e) => updateField({ customDateText: e.target.value })}
-                      placeholder="যেমন: ১৩ ডিসেম্বর ২০২৬"
+                      placeholder="যেমন: ১৩ ডিসেম্বর, ২০২৬"
                     />
                   </div>
 
@@ -1516,6 +1592,47 @@ export default function PhotoCardStudio({ adminEmail = "" }) {
                         </option>
                       ))}
                     </select>
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="subcard">
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={cardState.showWebsiteUrl}
+                  onChange={(e) => updateField({ showWebsiteUrl: e.target.checked })}
+                />
+                <span>নিচে মাঝখানে ওয়েবসাইট লিংক দেখান</span>
+              </label>
+
+              {cardState.showWebsiteUrl && (
+                <>
+                  <div className="field-group">
+                    <label className="field-label" htmlFor="websiteUrlInput">ওয়েবসাইট ঠিকানা</label>
+                    <input
+                      id="websiteUrlInput"
+                      type="text"
+                      className="text-input"
+                      value={cardState.websiteUrl}
+                      onChange={(e) => updateField({ websiteUrl: e.target.value })}
+                      placeholder="www.newsphere.com"
+                    />
+                  </div>
+
+                  <div className="slider-row">
+                    <div className="slider-header">
+                      <span>ওয়েবসাইট ফন্ট সাইজ</span>
+                      <span className="slider-value">{cardState.websiteFontSize}px</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={18}
+                      max={36}
+                      value={cardState.websiteFontSize}
+                      onChange={(e) => updateField({ websiteFontSize: Number(e.target.value) })}
+                    />
                   </div>
                 </>
               )}

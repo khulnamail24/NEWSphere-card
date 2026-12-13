@@ -8,6 +8,7 @@ import { getFontSpec } from "@/lib/banglaFonts";
 export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT_NO_AD = 1300;
 export const CARD_HEIGHT = 1420;
+export const HEADER_BAR_HEIGHT = 104;
 
 export function getInsetCircleGeometry(state) {
   const r = Math.max(95, Math.min(200, Number(state?.insetSize) || 158));
@@ -343,25 +344,26 @@ function drawBrandLogo(ctx, state, assets) {
 
   if (!logoImg || !logoImg.complete || logoImg.naturalWidth === 0) return;
 
-  const logoW = Math.max(150, Math.min(380, Number(state.logoSize) || 265));
-  const logoH = Math.round(logoW * (logoImg.naturalHeight / logoImg.naturalWidth));
+  const maxLogoH = style === "pill" ? HEADER_BAR_HEIGHT - 28 : HEADER_BAR_HEIGHT - 22;
+  let logoW = Math.max(150, Math.min(380, Number(state.logoSize) || 285));
+  let logoH = Math.round(logoW * (logoImg.naturalHeight / logoImg.naturalWidth));
+  if (logoH > maxLogoH) {
+    logoH = maxLogoH;
+    logoW = Math.round(logoH * (logoImg.naturalWidth / logoImg.naturalHeight));
+  }
   const logoX = 34;
-  const logoY = 30;
+  const logoY = Math.round((HEADER_BAR_HEIGHT - logoH) / 2);
 
   ctx.save();
   if (style === "pill") {
-    const padX = 16;
-    const padY = 10;
-    ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
-    ctx.shadowBlur = 14;
-    ctx.shadowOffsetY = 4;
+    const padX = 14;
+    const padY = 8;
+    const boxH = logoH + padY * 2;
+    const boxY = Math.round((HEADER_BAR_HEIGHT - boxH) / 2);
     ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
-    roundedRectPath(ctx, logoX - 4, logoY - 4, logoW + padX * 2, logoH + padY * 2, 14);
+    roundedRectPath(ctx, logoX - 4, boxY, logoW + padX * 2, boxH, 12);
     ctx.fill();
-    ctx.shadowColor = "transparent";
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetY = 0;
-    ctx.drawImage(logoImg, logoX - 4 + padX, logoY - 4 + padY, logoW, logoH);
+    ctx.drawImage(logoImg, logoX - 4 + padX, boxY + padY, logoW, logoH);
   } else if (style === "dark") {
     const cx = logoX + logoW / 2;
     const cy = logoY + logoH / 2;
@@ -370,8 +372,8 @@ function drawBrandLogo(ctx, state, assets) {
     ctx.scale(1.55, 0.72);
     const glowR = logoW * 0.56;
     const glow = ctx.createRadialGradient(0, 0, glowR * 0.14, 0, 0, glowR);
-    glow.addColorStop(0.0, "rgba(255, 255, 255, 0.86)");
-    glow.addColorStop(0.60, "rgba(255, 255, 255, 0.45)");
+    glow.addColorStop(0.0, "rgba(255, 255, 255, 0.92)");
+    glow.addColorStop(0.65, "rgba(255, 255, 255, 0.52)");
     glow.addColorStop(1.0, "rgba(255, 255, 255, 0.0)");
     ctx.fillStyle = glow;
     ctx.beginPath();
@@ -379,21 +381,15 @@ function drawBrandLogo(ctx, state, assets) {
     ctx.fill();
     ctx.restore();
 
-    ctx.shadowColor = "rgba(0, 0, 0, 0.18)";
-    ctx.shadowBlur = 6;
-    ctx.shadowOffsetY = 2;
     ctx.drawImage(logoImg, logoX, logoY, logoW, logoH);
   } else {
-    ctx.shadowColor = "rgba(0, 0, 0, 0.60)";
-    ctx.shadowBlur = 10;
-    ctx.shadowOffsetY = 2;
     ctx.drawImage(logoImg, logoX, logoY, logoW, logoH);
   }
   ctx.restore();
 }
 
 function drawTopRightDatePill(ctx, state, sutonnyInstalled) {
-  if (state.showDate !== true) return;
+  if (state.showDate === false) return;
   const dateLine1 = (state.dateLine1 || "").trim();
   const dateLine2 = state.showWeekday ? (state.dateLine2 || "").trim() : "";
   if (!dateLine1 && !dateLine2) return;
@@ -402,51 +398,106 @@ function drawTopRightDatePill(ctx, state, sutonnyInstalled) {
   const d2 = resolveFontAndText(dateLine2, state.dateFont, sutonnyInstalled);
   const twoLines = Boolean(d1.text && d2.text);
 
+  const fontSize = Math.max(22, Math.min(52, Number(state.dateFontSize) || 38));
+  const subSize = Math.max(16, Math.round(fontSize * 0.62));
+  const style = state.dateStyle || "clean";
+  const dateColor = state.dateColor || "#FFFFFF";
+  const w1Weight = d1.dateWeight || 700;
+  const w2Weight = Math.min(600, d2.dateWeight || 600);
+
   ctx.save();
   let maxTextW = 0;
   if (twoLines) {
-    ctx.font = `${d1.dateWeight} 23px ${d1.fontFamily}`;
+    ctx.font = `${w1Weight} ${fontSize}px ${d1.fontFamily}`;
     const w1 = ctx.measureText(d1.text).width;
-    ctx.font = `${Math.min(600, d2.dateWeight)} 19px ${d2.fontFamily}`;
+    ctx.font = `${w2Weight} ${subSize}px ${d2.fontFamily}`;
     const w2 = ctx.measureText(d2.text).width;
     maxTextW = Math.max(w1, w2);
   } else {
     const singleInfo = d1.text ? d1 : d2;
     const singleText = d1.text || d2.text;
-    ctx.font = `${singleInfo.dateWeight} 24px ${singleInfo.fontFamily}`;
+    ctx.font = `${singleInfo.dateWeight || 700} ${fontSize}px ${singleInfo.fontFamily}`;
     maxTextW = ctx.measureText(singleText).width;
   }
 
-  const padX = 22;
-  const pillW = Math.min(430, Math.max(170, Math.round(maxTextW + padX * 2)));
-  const pillH = twoLines ? 66 : 46;
-  const pillX = CARD_WIDTH - 30 - pillW;
-  const pillY = 28;
+  const rightMargin = 34;
 
-  ctx.fillStyle = "rgba(10, 15, 29, 0.72)";
-  roundedRectPath(ctx, pillX, pillY, pillW, pillH, 12);
-  ctx.fill();
+  if (style === "clean") {
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    const textX = CARD_WIDTH - rightMargin;
+    if (twoLines) {
+      ctx.font = `${w1Weight} ${Math.min(38, fontSize)}px ${d1.fontFamily}`;
+      ctx.fillStyle = dateColor;
+      ctx.fillText(d1.text, textX, 36, 540);
+      ctx.font = `${w2Weight} ${subSize}px ${d2.fontFamily}`;
+      ctx.fillStyle = "rgba(226, 232, 240, 0.90)";
+      ctx.fillText(d2.text, textX, 74, 540);
+    } else {
+      const singleInfo = d1.text ? d1 : d2;
+      const singleText = d1.text || d2.text;
+      ctx.font = `${singleInfo.dateWeight || 700} ${fontSize}px ${singleInfo.fontFamily}`;
+      ctx.fillStyle = dateColor;
+      ctx.fillText(singleText, textX, HEADER_BAR_HEIGHT / 2 + 1, 540);
+    }
+    ctx.restore();
+    return;
+  }
 
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
-  ctx.stroke();
+  const padX = Math.round(fontSize * 0.72);
+  const padY = Math.round(fontSize * 0.30);
+  const line1H = Math.round(Math.min(38, fontSize) * 1.15);
+  const line2H = Math.round(subSize * 1.15);
+  const pillW = Math.min(540, Math.max(170, Math.round(maxTextW + padX * 2)));
+  const pillH = Math.min(
+    HEADER_BAR_HEIGHT - 12,
+    twoLines ? padY * 2 + line1H + line2H + 2 : padY * 2 + line1H
+  );
+  const pillX = CARD_WIDTH - rightMargin - pillW;
+  const pillY = Math.round((HEADER_BAR_HEIGHT - pillH) / 2);
 
-  ctx.fillStyle = "#FFFFFF";
+  if (style === "light") {
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.28)";
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 3;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+    roundedRectPath(ctx, pillX, pillY, pillW, pillH, 12);
+    ctx.fill();
+    ctx.restore();
+  } else {
+    ctx.fillStyle = "rgba(10, 15, 29, 0.74)";
+    roundedRectPath(ctx, pillX, pillY, pillW, pillH, 12);
+    ctx.fill();
+
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+    ctx.stroke();
+  }
+
+  const primaryColor = style === "light" ? "#0A1647" : dateColor;
+  const secondaryColor = style === "light" ? "#334155" : "rgba(226, 232, 240, 0.90)";
+  const textCenterX = pillX + pillW / 2;
+  const maxContentW = pillW - 24;
+
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  const textCenterX = pillX + pillW / 2;
 
   if (twoLines) {
-    ctx.font = `${d1.dateWeight} 23px ${d1.fontFamily}`;
-    ctx.fillText(d1.text, textCenterX, pillY + 23, pillW - 24);
-    ctx.font = `${Math.min(600, d2.dateWeight)} 19px ${d2.fontFamily}`;
-    ctx.fillStyle = "rgba(226, 232, 240, 0.88)";
-    ctx.fillText(d2.text, textCenterX, pillY + 48, pillW - 24);
+    const y1 = pillY + padY + line1H / 2;
+    const y2 = pillY + padY + line1H + 2 + line2H / 2;
+    ctx.font = `${w1Weight} ${Math.min(36, fontSize)}px ${d1.fontFamily}`;
+    ctx.fillStyle = primaryColor;
+    ctx.fillText(d1.text, textCenterX, y1, maxContentW);
+    ctx.font = `${w2Weight} ${subSize}px ${d2.fontFamily}`;
+    ctx.fillStyle = secondaryColor;
+    ctx.fillText(d2.text, textCenterX, y2, maxContentW);
   } else {
     const singleInfo = d1.text ? d1 : d2;
     const singleText = d1.text || d2.text;
-    ctx.font = `${singleInfo.dateWeight} 24px ${singleInfo.fontFamily}`;
-    ctx.fillText(singleText, textCenterX, pillY + pillH / 2 + 1, pillW - 24);
+    ctx.font = `${singleInfo.dateWeight || 700} ${fontSize}px ${singleInfo.fontFamily}`;
+    ctx.fillStyle = primaryColor;
+    ctx.fillText(singleText, textCenterX, pillY + pillH / 2 + 1, maxContentW);
   }
   ctx.restore();
 }
@@ -495,6 +546,58 @@ function drawCircularInsetPortrait(ctx, state, assets) {
   ctx.lineWidth = 4.5;
   ctx.strokeStyle = state.insetBorderColor || "#FFFFFF";
   ctx.stroke();
+  ctx.restore();
+}
+
+function drawWebGlobeIcon(ctx, cx, cy, r, color) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(1.6, r * 0.14);
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, r * 0.46, r, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(cx - r, cy);
+  ctx.lineTo(cx + r, cy);
+  const latY = r * 0.48;
+  const latX = r * 0.877;
+  ctx.moveTo(cx - latX, cy - latY);
+  ctx.lineTo(cx + latX, cy - latY);
+  ctx.moveTo(cx - latX, cy + latY);
+  ctx.lineTo(cx + latX, cy + latY);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawBottomWebsiteBar(ctx, state) {
+  if (state.showWebsiteUrl === false) return;
+  const urlText = String(state.websiteUrl || "").trim();
+  if (!urlText) return;
+
+  const fontSize = Math.max(18, Math.min(36, Number(state.websiteFontSize) || 26));
+  const y = 1252;
+  const maxW = 860;
+
+  ctx.save();
+  ctx.font = `600 ${fontSize}px "Hind Siliguri", "Segoe UI", system-ui, sans-serif`;
+  const textW = Math.min(maxW, ctx.measureText(urlText).width);
+  const iconR = Math.round(fontSize * 0.48);
+  const gap = 12;
+  const totalW = iconR * 2 + gap + textW;
+  const startX = (CARD_WIDTH - totalW) / 2;
+
+  drawWebGlobeIcon(ctx, startX + iconR, y, iconR, "#38BDF8");
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(urlText, startX + iconR * 2 + gap, y + 1, maxW);
   ctx.restore();
 }
 
@@ -547,17 +650,18 @@ export function renderCard(canvas, state, assets, sutonnyInstalled) {
   ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, CARD_WIDTH, cardHeight);
 
-  // 2. Main background photo clipped to top area (0, 0, 1080, 1020)
-  const mainPhotoH = 1020;
+  // 2. Main background photo clipped directly below the black top header bar (y = 94..1020)
+  const mainPhotoY = HEADER_BAR_HEIGHT;
+  const mainPhotoH = 1020 - HEADER_BAR_HEIGHT;
   ctx.save();
   ctx.beginPath();
-  ctx.rect(0, 0, CARD_WIDTH, mainPhotoH);
+  ctx.rect(0, mainPhotoY, CARD_WIDTH, mainPhotoH);
   ctx.clip();
   const drewMain = drawCoverImage(
     ctx,
     assets.photoImg,
     0,
-    0,
+    mainPhotoY,
     CARD_WIDTH,
     mainPhotoH,
     state.zoom ?? 100,
@@ -566,14 +670,16 @@ export function renderCard(canvas, state, assets, sutonnyInstalled) {
     state.photoFitMode || "cover"
   );
   if (!drewMain) {
-    drawEmptyMainPhotoPlaceholder(ctx, 0, 0, CARD_WIDTH, mainPhotoH);
+    drawEmptyMainPhotoPlaceholder(ctx, 0, mainPhotoY, CARD_WIDTH, mainPhotoH);
   }
   ctx.restore();
 
   // 3. Smooth bottom black gradient fade into solid black lower block
   drawBottomBlackFade(ctx, state);
 
-  // 5. Top-left NEWSphere logo & optional top-right date pill
+  // 4. Solid black top header bar with NEWSphere logo (left) & Bangla date (right)
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, CARD_WIDTH, HEADER_BAR_HEIGHT);
   drawBrandLogo(ctx, state, assets);
   drawTopRightDatePill(ctx, state, sutonnyInstalled);
 
@@ -581,8 +687,10 @@ export function renderCard(canvas, state, assets, sutonnyInstalled) {
   drawCircularInsetPortrait(ctx, state, assets);
 
   // 7. Text block (optional sub-heading + main headline/quote)
+  const hasWebsiteFooter =
+    state.showWebsiteUrl !== false && Boolean(String(state.websiteUrl || "").trim());
   let zoneTop = 905;
-  const zoneBottom = 1255;
+  const zoneBottom = hasWebsiteFooter ? 1205 : 1255;
 
   const subTrimmed = String(state.subHeadline || "").trim();
   if (subTrimmed) {
@@ -698,7 +806,8 @@ export function renderCard(canvas, state, assets, sutonnyInstalled) {
     ctx.restore();
   }
 
-  // 8. Optional Custom Ad Banner at bottom
+  // 8. Centered Bottom Website Link & Optional Custom Ad Banner
+  drawBottomWebsiteBar(ctx, state);
   drawCustomAdBanner(ctx, state, assets);
 
   const anySutonnySelected =

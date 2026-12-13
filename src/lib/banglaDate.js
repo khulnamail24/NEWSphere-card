@@ -45,7 +45,7 @@ export function formatDateToBangla(dateStr, autoConvert) {
     const enMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     const enWeekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     return {
-      line1: `${dd} ${enMonths[dt.getMonth()]} ${year}`,
+      line1: `${dd} ${enMonths[dt.getMonth()]}, ${year}`,
       line2: enWeekdays[dt.getDay()],
     };
   }
@@ -55,7 +55,7 @@ export function formatDateToBangla(dateStr, autoConvert) {
   const bnMonth = BN_MONTHS[dt.getMonth()] || "";
   const bnWeekday = BN_WEEKDAYS[dt.getDay()] || "";
   return {
-    line1: `${bnDay} ${bnMonth} ${bnYear}`,
+    line1: `${bnDay} ${bnMonth}, ${bnYear}`,
     line2: bnWeekday,
   };
 }
