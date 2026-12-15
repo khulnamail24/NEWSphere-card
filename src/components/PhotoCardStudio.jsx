@@ -61,7 +61,8 @@ const INITIAL_STATE = {
   logoSize: 305,
   showQuoteMarks: false,
   headline: "আগামী দিনে হয়তো বিশ্ব *সাকিব আল হাসানের মতো* দাপুটে ক্রিকেটার আর দেখবে না।",
-  headlineFont: "Noto Sans Bengali",
+  headlineFont: "Hind Siliguri",
+  headlineFontWeight: 600,
   headlineFontSize: 54,
   headlineColor: "#FFFFFF",
   highlightColor: "#FFE600",
@@ -204,11 +205,14 @@ export default function PhotoCardStudio({ adminEmail = "" }) {
 
       if (document.fonts && document.fonts.ready) {
         await Promise.all([
-          ensureCanvasFontLoaded("Noto Sans Bengali", 800),
-          ensureCanvasFontLoaded("Hind Siliguri", 700),
-          ensureCanvasFontLoaded("Noto Serif Bengali", 800),
-          ensureCanvasFontLoaded("Anek Bangla", 800),
-          ensureCanvasFontLoaded("Baloo Da 2", 800),
+          ensureCanvasFontLoaded("Hind Siliguri", 600),
+          ensureCanvasFontLoaded("Anek Bangla", 600),
+          ensureCanvasFontLoaded("Noto Sans Bengali", 600),
+          ensureCanvasFontLoaded("Noto Serif Bengali", 600),
+          ensureCanvasFontLoaded("Hind Siliguri", 500),
+          ensureCanvasFontLoaded("Anek Bangla", 500),
+          ensureCanvasFontLoaded("Noto Sans Bengali", 500),
+          ensureCanvasFontLoaded("Noto Serif Bengali", 500),
         ]);
         await document.fonts.ready;
         if (active) {
@@ -241,7 +245,7 @@ export default function PhotoCardStudio({ adminEmail = "" }) {
     async function loadSelectedFonts() {
       await Promise.all([
         ensureCanvasFontLoaded(cardState.subFont, getFontSpec(cardState.subFont).subWeight),
-        ensureCanvasFontLoaded(cardState.headlineFont, getFontSpec(cardState.headlineFont).headlineWeight),
+        ensureCanvasFontLoaded(cardState.headlineFont, cardState.headlineFontWeight),
         ensureCanvasFontLoaded(cardState.dateFont, getFontSpec(cardState.dateFont).dateWeight),
       ]);
       if (active) {
@@ -252,7 +256,7 @@ export default function PhotoCardStudio({ adminEmail = "" }) {
     return () => {
       active = false;
     };
-  }, [cardState.subFont, cardState.headlineFont, cardState.dateFont]);
+  }, [cardState.subFont, cardState.headlineFont, cardState.headlineFontWeight, cardState.dateFont]);
 
   // Render canvas whenever state or assets change
   useEffect(() => {
@@ -844,20 +848,38 @@ export default function PhotoCardStudio({ adminEmail = "" }) {
               />
             </div>
 
-            <div className="field-group">
-              <label className="field-label" htmlFor="headlineFontSelect">মূল শিরোনাম ফন্ট</label>
-              <select
-                id="headlineFontSelect"
-                className="select-input"
-                value={cardState.headlineFont}
-                onChange={(e) => updateField({ headlineFont: e.target.value })}
-              >
-                {BANGLA_FONTS.map((font) => (
-                  <option key={font.id} value={font.id}>
-                    {font.label}
-                  </option>
-                ))}
-              </select>
+            <div className="two-col">
+              <div className="field-group">
+                <label className="field-label" htmlFor="headlineFontSelect">মূল শিরোনাম ফন্ট</label>
+                <select
+                  id="headlineFontSelect"
+                  className="select-input"
+                  value={cardState.headlineFont}
+                  onChange={(e) => updateField({ headlineFont: e.target.value })}
+                >
+                  {BANGLA_FONTS.map((font) => (
+                    <option key={font.id} value={font.id}>
+                      {font.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="field-group">
+                <label className="field-label" htmlFor="headlineWeightSelect">ফন্টের পুরুত্ব (Weight)</label>
+                <select
+                  id="headlineWeightSelect"
+                  className="select-input"
+                  value={cardState.headlineFontWeight}
+                  onChange={(e) => updateField({ headlineFontWeight: Number(e.target.value) })}
+                >
+                  <option value={300}>হালকা পাতলা (Light)</option>
+                  <option value={400}>পাতলা / নরমাল (Regular)</option>
+                  <option value={500}>মাঝারি (Medium)</option>
+                  <option value={600}>সেমি-বোল্ড (ডিফল্ট)</option>
+                  <option value={700}>বোল্ড (Bold)</option>
+                </select>
+              </div>
             </div>
 
             {usedSutonnyFallback && (

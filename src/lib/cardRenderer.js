@@ -429,8 +429,8 @@ function drawTopRightDatePill(ctx, state, sutonnyInstalled) {
   const subSize = Math.max(16, Math.round(fontSize * 0.65));
   const style = state.dateStyle || "clean";
   const dateColor = state.dateColor || "#FFFFFF";
-  const w1Weight = d1.dateWeight || 700;
-  const w2Weight = Math.min(600, d2.dateWeight || 600);
+  const w1Weight = d1.dateWeight || 600;
+  const w2Weight = Math.min(500, d2.dateWeight || 500);
   const centerY = 84;
 
   ctx.save();
@@ -444,7 +444,7 @@ function drawTopRightDatePill(ctx, state, sutonnyInstalled) {
   } else {
     const singleInfo = d1.text ? d1 : d2;
     const singleText = d1.text || d2.text;
-    ctx.font = `${singleInfo.dateWeight || 700} ${fontSize}px ${singleInfo.fontFamily}`;
+    ctx.font = `${singleInfo.dateWeight || 600} ${fontSize}px ${singleInfo.fontFamily}`;
     maxTextW = ctx.measureText(singleText).width;
   }
 
@@ -468,7 +468,7 @@ function drawTopRightDatePill(ctx, state, sutonnyInstalled) {
     } else {
       const singleInfo = d1.text ? d1 : d2;
       const singleText = d1.text || d2.text;
-      ctx.font = `${singleInfo.dateWeight || 700} ${fontSize}px ${singleInfo.fontFamily}`;
+      ctx.font = `${singleInfo.dateWeight || 600} ${fontSize}px ${singleInfo.fontFamily}`;
       ctx.fillStyle = dateColor;
       ctx.fillText(singleText, textX, centerY, 540);
     }
@@ -513,7 +513,7 @@ function drawTopRightDatePill(ctx, state, sutonnyInstalled) {
     } else {
       const singleInfo = d1.text ? d1 : d2;
       const singleText = d1.text || d2.text;
-      ctx.font = `${singleInfo.dateWeight || 700} ${fontSize}px ${singleInfo.fontFamily}`;
+      ctx.font = `${singleInfo.dateWeight || 600} ${fontSize}px ${singleInfo.fontFamily}`;
       ctx.fillStyle = "#0A1647";
       ctx.fillText(singleText, textX, centerY + 1, maxContentW);
     }
@@ -567,7 +567,7 @@ function drawTopRightDatePill(ctx, state, sutonnyInstalled) {
   } else {
     const singleInfo = d1.text ? d1 : d2;
     const singleText = d1.text || d2.text;
-    ctx.font = `${singleInfo.dateWeight || 700} ${fontSize}px ${singleInfo.fontFamily}`;
+    ctx.font = `${singleInfo.dateWeight || 600} ${fontSize}px ${singleInfo.fontFamily}`;
     ctx.fillStyle = primaryColor;
     ctx.fillText(singleText, textCenterX, pillY + pillH / 2 + 1, maxContentW);
   }
@@ -657,7 +657,7 @@ function drawBottomWebsiteBar(ctx, state) {
   const maxW = 920;
 
   ctx.save();
-  ctx.font = `600 ${fontSize}px "Hind Siliguri", "Segoe UI", system-ui, sans-serif`;
+  ctx.font = `500 ${fontSize}px "Hind Siliguri", "Segoe UI", system-ui, sans-serif`;
   const textW = Math.min(maxW, ctx.measureText(urlText).width);
   const iconR = Math.round(fontSize * 0.46);
   const gap = Math.round(fontSize * 0.42);
@@ -810,12 +810,13 @@ export function renderCard(canvas, state, assets, sutonnyInstalled) {
   } else {
     const hlInfo = resolveFontAndText(
       formattedHeadline,
-      state.headlineFont || "Noto Sans Bengali",
+      state.headlineFont || "Hind Siliguri",
       sutonnyInstalled
     );
     const hlSize = Math.max(28, Math.min(100, Number(state.headlineFontSize) || 54));
+    const hlWeight = Number(state.headlineFontWeight) || hlInfo.headlineWeight;
     ctx.save();
-    ctx.font = `${hlInfo.headlineWeight} ${hlSize}px ${hlInfo.fontFamily}`;
+    ctx.font = `${hlWeight} ${hlSize}px ${hlInfo.fontFamily}`;
     const maxTextW = 940;
     const lines = wrapStyledLines(
       ctx,
